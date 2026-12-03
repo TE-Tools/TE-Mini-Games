@@ -146,6 +146,15 @@ export const de = {
     offeneSpiele: 'Offene Spiele',
   },
 
+  /** Hinweis auf eine neue Version bei Google Play (Android-App). */
+  update: {
+    titel: 'Neue Version verfügbar',
+    mitVersion: (version: string) => `Version ${version} steht bei Google Play bereit.`,
+    ohneVersion: 'Bei Google Play steht eine neue Version bereit.',
+    aktualisieren: 'Aktualisieren',
+    spaeter: 'Später',
+  },
+
   recht: {
     impressum: 'Impressum',
     datenschutz: 'Datenschutz',

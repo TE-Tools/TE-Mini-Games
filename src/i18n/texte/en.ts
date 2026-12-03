@@ -144,6 +144,15 @@ export const en: Texte = {
     offeneSpiele: 'Open games',
   },
 
+  /** Notice about a new version on Google Play (Android app). */
+  update: {
+    titel: 'New version available',
+    mitVersion: (version: string) => `Version ${version} is ready on Google Play.`,
+    ohneVersion: 'A new version is ready on Google Play.',
+    aktualisieren: 'Update',
+    spaeter: 'Later',
+  },
+
   recht: {
     impressum: 'Legal notice',
     datenschutz: 'Privacy',
