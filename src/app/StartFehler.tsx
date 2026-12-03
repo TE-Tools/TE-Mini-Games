@@ -65,7 +65,7 @@ export class StartFehler extends Component<Props, State> {
     return (
       <main
         style={{
-          minHeight: '100dvh',
+          minHeight: 'calc(100dvh - var(--werbebanner-hoehe))',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',

@@ -3,9 +3,10 @@
  *
  * Entscheidung (07.11.2026, Thomas): Die App startet mit Werbung. Wie:
  *
- *  - **Nur Belohnungsvideos.** Keine Banner, keine Werbung zwischen den
- *    Runden. Ein Spiel bietet an („Video ansehen: +1 Tipp“), der Spieler
- *    entscheidet. Wer nicht will, merkt von Werbung nichts.
+ *  - **Videos nur als Belohnung.** Keine Werbung zwischen den Runden. Ein
+ *    Spiel bietet an („Video ansehen: +1 Tipp“), der Spieler entscheidet.
+ *    (Seit 03.12.2026 gibt es in der Android-App zusätzlich einen Banner
+ *    unten -- der läuft getrennt davon in services/werbebanner.ts.)
  *  - **Werbung kauft Hilfe, nie Punkte.** Eine Belohnung hilft weiter
  *    (Tipp, Zeit, zweiter Versuch), erhöht aber weder Punkte noch XP, und
  *    eine so geschaffte Runde schreibt keinen Rekord. Sonst wäre die

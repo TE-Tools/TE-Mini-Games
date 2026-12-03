@@ -27,7 +27,7 @@
    * abgeschnitten unter dem Rand. Jetzt bestimmt das Kleinere von beidem
    * die Kante. Wie hoch es werden darf, legt die Seite über --brett-max fest.
    */
-  width: min(100%, var(--brett-max, max(280px, calc(100dvh - 240px))));
+  width: min(100%, var(--brett-max, max(280px, calc(100dvh - 240px - var(--werbebanner-hoehe)))));
   margin-inline: auto;
   aspect-ratio: 1;
   background: #0e2317;

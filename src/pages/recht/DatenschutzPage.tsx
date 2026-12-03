@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useSprache, type Sprache } from '@/i18n/sprache'
-import { einwilligungAendern, werbeAnbieter, werbungAktiv } from '@/services/werbung'
+import { einwilligungAendern, werbeAnbieter } from '@/services/werbung'
+import { inDerApp } from '@/services/werbungAdmob'
 import styles from './RechtShell.module.css'
 
 /**
@@ -74,27 +75,29 @@ function Extern({ href, children }: { href: string; children: string }) {
 }
 
 function TextDe() {
+  // Im Browser kann es freiwillige Videos über AdSense geben; AdMob gilt immer (Android-App).
+  const adsense = werbeAnbieter() === 'adsense'
   return (
     <>
       <h2>1. Verantwortlicher</h2>
       <Anbieter inhaber="Inhaber" land="Deutschland" />
 
       <h2>2. Kurz gesagt</h2>
-      {werbungAktiv() ? (
-        <p>
-          TE-Mini Games ist eine Sammlung kleiner Spiele. In der App gibt es{' '}
-          <strong>kein Tracking und keine Analyse-Dienste</strong>. Werbung gibt es nur als{' '}
-          <strong>freiwilliges Video</strong>, das du ansehen kannst, um im Spiel eine Hilfe zu
-          bekommen (siehe Abschnitt 5). Wir verkaufen keine Daten und werten sie nicht für andere
-          Zwecke aus.
-        </p>
-      ) : (
-        <p>
-          TE-Mini Games ist eine Sammlung kleiner Spiele. In der App gibt es{' '}
-          <strong>keine Werbung, kein Tracking und keine Analyse-Dienste</strong>. Wir verkaufen
-          keine Daten und werten sie nicht für andere Zwecke aus.
-        </p>
-      )}
+      {/* Gilt immer, auch im Browser: Google Play verlinkt genau diese Seite
+          als Datenschutzerklärung der App. */}
+      <p>
+        TE-Mini Games ist eine Sammlung kleiner Spiele. Wir selbst setzen{' '}
+        <strong>kein Tracking und keine Analyse-Dienste</strong> ein, verkaufen keine Daten und
+        werten sie nicht für andere Zwecke aus.
+      </p>
+      <p>
+        <strong>In der Android-App gibt es Werbung von Google AdMob:</strong> unten einen
+        Werbebanner und in manchen Spielen ein freiwilliges Werbevideo, das du gegen eine Hilfe
+        ansehen kannst (siehe Abschnitt 5).{' '}
+        {adsense
+          ? 'Im Browser gibt es nur die freiwilligen Werbevideos, über Google AdSense.'
+          : 'Im Browser gibt es keine Werbung.'}
+      </p>
       <p>
         <strong>Ohne Konto bleibt alles auf deinem Gerät.</strong> Du kannst jedes Spiel als Gast
         spielen; Punkte, Level und Abzeichen liegen dann ausschließlich im Speicher deines Browsers
@@ -165,21 +168,14 @@ function TextDe() {
         IP-Adresse, Zeitpunkt, abgerufene Ressource). Sie dienen Bereitstellung, Stabilität und
         Sicherheit (Art. 6 Abs. 1 lit. f DSGVO).
       </p>
-      {werbungAktiv() ? (
-        <p>
-          <strong>Cookies setzen wir nicht.</strong> Die App merkt sich Dinge im lokalen Speicher
-          des Browsers. Erst wenn ein Spiel ein Werbevideo anbietet, wird{' '}
-          {werbeAnbieter() === 'admob' ? 'Google AdMob' : 'Google AdSense'} geladen; Google kann
-          dann – mit deiner Einwilligung – Cookies oder ähnliche Kennungen verwenden (siehe
-          Abschnitt 5).
-        </p>
-      ) : (
-        <p>
-          <strong>Cookies setzen wir nicht.</strong> Die App merkt sich Dinge im lokalen Speicher
-          des Browsers, nicht in Cookies, und es gibt nichts, was über die App hinaus verfolgt
-          würde.
-        </p>
-      )}
+      <p>
+        <strong>Cookies setzen wir nicht.</strong> Die App merkt sich Dinge im lokalen Speicher des
+        Browsers bzw. der App. In der Android-App lädt Google AdMob Werbung; Google kann dabei – je
+        nach deiner Wahl im Einwilligungsfenster – Kennungen wie die Werbe-ID deines Geräts
+        verwenden (siehe Abschnitt 5).
+        {adsense &&
+          ' Im Browser wird Google AdSense erst geladen, wenn ein Spiel ein Werbevideo anbietet.'}
+      </p>
 
       <h2>4. Kinder</h2>
       <p>
@@ -220,40 +216,72 @@ function TextDe() {
         erfahren von einer Spende nur, was PayPal uns anzeigt; wir speichern dazu nichts in der App.
       </p>
 
-      {werbungAktiv() && (
-        <>
-          <h3>
-            {werbeAnbieter() === 'admob'
-              ? 'Google AdMob (nur freiwillige Werbevideos, Android-App)'
-              : 'Google AdSense (nur freiwillige Werbevideos)'}
-          </h3>
-          <p>
-            Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland. Manche Spiele
-            bieten an, ein kurzes Werbevideo anzusehen und dafür eine Hilfe zu bekommen – etwa einen
-            Tipp, mehr Zeit oder einen zweiten Versuch. Das Video kommt in der Android-App von
-            Google AdMob, im Browser von Google AdSense. Google wird{' '}
-            <strong>erst geladen, wenn ein Spiel ein solches Video anbietet</strong>, nicht beim
-            Start der App; ansehen musst du es nie.
-          </p>
-          <p>
-            Dabei verarbeitet Google insbesondere deine IP-Adresse, Angaben zu Gerät und Browser und
-            ob und wie lange ein Video angesehen wurde, und kann Cookies oder ähnliche Kennungen
-            verwenden – in der Android-App auch die Werbe-ID deines Geräts, die du in den
-            Android-Einstellungen zurücksetzen oder löschen kannst. Beim ersten Mal fragt dich ein
-            Fenster von Google, ob du personalisierter Werbung zustimmst. Rechtsgrundlage ist deine
-            Einwilligung (Art. 6 Abs. 1 lit. a DSGVO, § 25 Abs. 1 TDDDG). Ohne Einwilligung zeigt
-            Google nur nicht personalisierte Werbung. Es kann zu einer Übermittlung an Google LLC in
-            den USA kommen; Google ist nach dem EU-U.S. Data Privacy Framework zertifiziert.
-            Details:{' '}
-            <Extern href="https://policies.google.com/technologies/ads">
-              policies.google.com/technologies/ads
-            </Extern>
-          </p>
-          <p>
-            Deine Einwilligung kannst du jederzeit ändern oder widerrufen:{' '}
+      <h3>Werbung mit Google AdMob (Android-App)</h3>
+      <p>
+        Anbieter: Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland. In der
+        Android-App zeigt ein <strong>Werbebanner am unteren Bildschirmrand</strong> Werbung von
+        Google AdMob. Außerdem bieten manche Spiele an, <strong>freiwillig</strong> ein kurzes
+        Werbevideo anzusehen und dafür eine Hilfe zu bekommen – etwa einen Tipp, mehr Zeit oder
+        einen zweiten Versuch. Auf den Seiten Datenschutz, Impressum und Konto löschen gibt es
+        keinen Banner. Die Werbung ist auf Inhalte beschränkt, die für alle Altersgruppen geeignet
+        sind.
+      </p>
+      <p>
+        Für die Verarbeitung im Zusammenhang mit der Werbung ist Google{' '}
+        <strong>eigenständig Verantwortlicher</strong>. Google verarbeitet dabei insbesondere die{' '}
+        <strong>Werbe-ID</strong> deines Geräts (Android-Werbe-ID; du kannst sie in den
+        Android-Einstellungen zurücksetzen oder löschen), deine <strong>IP-Adresse</strong> (und
+        daraus einen ungefähren Standort), <strong>Geräteinformationen</strong> wie Modell,
+        Betriebssystem, Sprache und App-Version sowie Angaben dazu, welche Anzeigen gezeigt,
+        angesehen oder angetippt wurden, und Diagnosedaten. Google nutzt diese Daten, um Werbung
+        auszuliefern und zu messen, um Betrug zu verhindern und – mit deiner Einwilligung – um
+        Werbung zu personalisieren.
+      </p>
+      <p>
+        <strong>Einwilligung:</strong> Bevor die erste Anzeige geladen wird, fragt dich ein Fenster
+        von Google (User Messaging Platform), ob und wofür Google deine Daten verwenden darf.
+        Rechtsgrundlage für personalisierte Werbung und für den Zugriff auf Informationen auf deinem
+        Gerät ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO, § 25 Abs. 1 TDDDG, früher TTDSG).
+        Willigst du nicht ein, zeigt Google nur nicht personalisierte Werbung; Rechtsgrundlage dafür
+        ist unser berechtigtes Interesse, die kostenlose App über Werbung zu finanzieren (Art. 6
+        Abs. 1 lit. f DSGVO).
+      </p>
+      <p>
+        Es kann zu einer Übermittlung an Google LLC in den USA kommen. Google LLC ist nach dem
+        EU-U.S. Data Privacy Framework zertifiziert, für das die EU-Kommission ein angemessenes
+        Datenschutzniveau festgestellt hat (Art. 45 DSGVO). Mehr dazu, wie Google Daten bei Werbung
+        nutzt:{' '}
+        <Extern href="https://policies.google.com/technologies/ads">
+          policies.google.com/technologies/ads
+        </Extern>
+      </p>
+      <p>
+        <strong>Widerruf:</strong> Deine Auswahl kannst du jederzeit ändern und deine Einwilligung
+        mit Wirkung für die Zukunft widerrufen – in der App auf der Startseite ganz unten unter{' '}
+        <strong>„Datenschutz-Einstellungen für Werbung“</strong>
+        {inDerApp() || adsense ? (
+          <>
+            {' '}
+            oder direkt hier:{' '}
             <button type="button" className={styles.linkKnopf} onClick={einwilligungAendern}>
-              Einstellungen für Werbung öffnen
+              Datenschutz-Einstellungen für Werbung
             </button>
+          </>
+        ) : (
+          '.'
+        )}
+      </p>
+
+      {adsense && (
+        <>
+          <h3>Google AdSense (nur freiwillige Werbevideos, Browser)</h3>
+          <p>
+            Im Browser kommen die freiwilligen Werbevideos von Google AdSense (Google Ireland
+            Limited, wie oben). Google wird erst geladen, wenn ein Spiel ein solches Video anbietet,
+            nicht beim Start der App; ansehen musst du es nie. Verarbeitet werden insbesondere
+            IP-Adresse, Angaben zu Gerät und Browser und ob ein Video angesehen wurde; Google kann
+            Cookies oder ähnliche Kennungen verwenden. Für Einwilligung, Rechtsgrundlagen,
+            USA-Übermittlung und Widerruf gilt dasselbe wie oben bei AdMob.
           </p>
         </>
       )}
@@ -303,6 +331,8 @@ function TextDe() {
 }
 
 function TextEn() {
+  // Im Browser kann es freiwillige Videos über AdSense geben; AdMob gilt immer (Android-App).
+  const adsense = werbeAnbieter() === 'adsense'
   return (
     <>
       <p>
@@ -316,20 +346,18 @@ function TextEn() {
       <Anbieter inhaber="Owner" land="Germany" />
 
       <h2>2. In short</h2>
-      {werbungAktiv() ? (
-        <p>
-          TE-Mini Games is a collection of small games. The app contains{' '}
-          <strong>no tracking and no analytics services</strong>. Ads only come as an{' '}
-          <strong>optional video</strong> you can watch to get help in a game (see section 5). We do
-          not sell any data and do not use it for any other purpose.
-        </p>
-      ) : (
-        <p>
-          TE-Mini Games is a collection of small games. The app contains{' '}
-          <strong>no advertising, no tracking and no analytics services</strong>. We do not sell any
-          data and do not use it for any other purpose.
-        </p>
-      )}
+      <p>
+        TE-Mini Games is a collection of small games. We ourselves use{' '}
+        <strong>no tracking and no analytics services</strong>, do not sell any data and do not use
+        it for any other purpose.
+      </p>
+      <p>
+        <strong>The Android app shows ads from Google AdMob:</strong> a banner at the bottom and, in
+        some games, an optional ad video you can watch to get help (see section 5).{' '}
+        {adsense
+          ? 'In the browser there are only the optional ad videos, via Google AdSense.'
+          : 'In the browser there are no ads.'}
+      </p>
       <p>
         <strong>Without an account, everything stays on your device.</strong> You can play every
         game as a guest; points, levels and badges are then stored only in your browser&apos;s
@@ -399,19 +427,14 @@ function TextEn() {
         address, time, resource requested). It is used for delivery, stability and security (Art.
         6(1)(f) GDPR).
       </p>
-      {werbungAktiv() ? (
-        <p>
-          <strong>We do not set cookies.</strong> The app remembers things in the browser&apos;s
-          local storage. Only when a game offers an ad video is{' '}
-          {werbeAnbieter() === 'admob' ? 'Google AdMob' : 'Google AdSense'} loaded; Google may then
-          – with your consent – use cookies or similar identifiers (see section 5).
-        </p>
-      ) : (
-        <p>
-          <strong>We do not set cookies.</strong> The app remembers things in the browser&apos;s
-          local storage, not in cookies, and nothing is tracked beyond the app.
-        </p>
-      )}
+      <p>
+        <strong>We do not set cookies.</strong> The app remembers things in the local storage of the
+        browser or the app. In the Android app, Google AdMob loads ads; depending on your choice in
+        the consent window, Google may use identifiers such as your device&apos;s advertising ID
+        (see section 5).
+        {adsense &&
+          ' In the browser, Google AdSense is only loaded when a game offers an ad video.'}
+      </p>
 
       <h2>4. Children</h2>
       <p>
@@ -450,37 +473,67 @@ function TextEn() {
         about it in the app.
       </p>
 
-      {werbungAktiv() && (
-        <>
-          <h3>
-            {werbeAnbieter() === 'admob'
-              ? 'Google AdMob (optional ad videos only, Android app)'
-              : 'Google AdSense (optional ad videos only)'}
-          </h3>
-          <p>
-            Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Ireland. Some games offer
-            to show a short ad video in exchange for help – such as a hint, more time or a second
-            try. In the Android app the video comes from Google AdMob, in the browser from Google
-            AdSense. Google is <strong>only loaded when a game offers such a video</strong>, not
-            when the app starts; you never have to watch it.
-          </p>
-          <p>
-            Google processes in particular your IP address, device and browser details and whether
-            and how long a video was watched, and may use cookies or similar identifiers – in the
-            Android app also your device's advertising ID, which you can reset or delete in your
-            Android settings. The first time, a Google window asks whether you agree to personalised
-            ads. The legal basis is your consent (Art. 6(1)(a) GDPR, § 25(1) TDDDG). Without
-            consent, Google only shows non-personalised ads. Data may be transferred to Google LLC
-            in the USA; Google is certified under the EU-U.S. Data Privacy Framework. Details:{' '}
-            <Extern href="https://policies.google.com/technologies/ads">
-              policies.google.com/technologies/ads
-            </Extern>
-          </p>
-          <p>
-            You can change or withdraw your consent at any time:{' '}
+      <h3>Advertising with Google AdMob (Android app)</h3>
+      <p>
+        Provider: Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Ireland. In the
+        Android app, a <strong>banner at the bottom of the screen</strong> shows ads from Google
+        AdMob. In addition, some games offer an <strong>optional</strong> short ad video in exchange
+        for help – such as a hint, more time or a second try. There is no banner on the privacy,
+        legal notice and delete account pages. Ads are limited to content suitable for all ages.
+      </p>
+      <p>
+        Google is an <strong>independent controller</strong> for the processing related to the ads.
+        Google processes in particular your device&apos;s <strong>advertising ID</strong> (Android
+        advertising ID; you can reset or delete it in your Android settings), your{' '}
+        <strong>IP address</strong> (and an approximate location derived from it),{' '}
+        <strong>device information</strong> such as model, operating system, language and app
+        version, information about which ads were shown, watched or tapped, and diagnostic data.
+        Google uses this data to deliver and measure ads, to prevent fraud and – with your consent –
+        to personalise ads.
+      </p>
+      <p>
+        <strong>Consent:</strong> Before the first ad is loaded, a Google window (User Messaging
+        Platform) asks whether and for what Google may use your data. The legal basis for
+        personalised ads and for accessing information on your device is your consent (Art. 6(1)(a)
+        GDPR, § 25(1) TDDDG, formerly TTDSG). If you do not consent, Google only shows
+        non-personalised ads; the legal basis for that is our legitimate interest in funding the
+        free app through advertising (Art. 6(1)(f) GDPR).
+      </p>
+      <p>
+        Data may be transferred to Google LLC in the USA. Google LLC is certified under the EU-U.S.
+        Data Privacy Framework, for which the EU Commission has found an adequate level of data
+        protection (Art. 45 GDPR). More on how Google uses data in advertising:{' '}
+        <Extern href="https://policies.google.com/technologies/ads">
+          policies.google.com/technologies/ads
+        </Extern>
+      </p>
+      <p>
+        <strong>Withdrawal:</strong> You can change your choice and withdraw your consent at any
+        time with effect for the future – in the app at the very bottom of the home page under{' '}
+        <strong>“Privacy settings for ads”</strong>
+        {inDerApp() || adsense ? (
+          <>
+            {' '}
+            or right here:{' '}
             <button type="button" className={styles.linkKnopf} onClick={einwilligungAendern}>
-              Open ad settings
+              Privacy settings for ads
             </button>
+          </>
+        ) : (
+          '.'
+        )}
+      </p>
+
+      {adsense && (
+        <>
+          <h3>Google AdSense (optional ad videos only, browser)</h3>
+          <p>
+            In the browser, the optional ad videos come from Google AdSense (Google Ireland Limited,
+            as above). Google is only loaded when a game offers such a video, not when the app
+            starts; you never have to watch it. Google processes in particular your IP address,
+            device and browser details and whether a video was watched, and may use cookies or
+            similar identifiers. Consent, legal bases, transfer to the USA and withdrawal work as
+            described above for AdMob.
           </p>
         </>
       )}

@@ -5,7 +5,12 @@ Grundlage ist, was die App wirklich tut:
   - Ohne Konto verlässt nichts das Gerät (Gastmodus).
   - Mit Konto: E-Mail (Anmeldung), selbst gewählter Benutzername,
     Spielstände. Alles bei Supabase, dem Auftragsverarbeiter.
-  - Keine Werbung, kein Tracking, keine Weitergabe an Dritte.
+  - Wir selbst: kein Tracking, keine Analyse-Dienste.
+  - Werbung (seit 03.12.2026 mit Banner): Das Google-Mobile-Ads-SDK
+    (AdMob) erhebt in der Android-App Werbe-ID, IP/ungefähren Standort,
+    App-Interaktionen und Diagnosedaten und gibt sie an Google weiter --
+    für alle Nutzer, denn der Banner kommt ohne Zutun. Google ist dabei
+    eigenständig Verantwortlicher, also zählt das als "geteilt".
 """
 import csv, sys
 
@@ -21,11 +26,23 @@ LOESCH_URL = 'https://te-mini-games.pages.dev/konto-loeschen'
 # Google schickt Google den Namen aber mit, und Supabase legt ihn in
 # auth.users.raw_user_meta_data ab. Erhoben ist er damit, auch wenn ihn
 # niemand sieht. Zu viel anzugeben ist kein Verstoss, zu wenig schon.
+KONTO = ['PSL_APP_FUNCTIONALITY', 'PSL_ACCOUNT_MANAGEMENT']
+WERBUNG = ['PSL_ADVERTISING', 'PSL_ANALYTICS', 'PSL_FRAUD_PREVENTION_SECURITY']
+
+# Je Datenart: wofür erhoben, wofür geteilt, und ob Pflicht.
+#   Konto-Daten: nur erhoben (Supabase ist Auftragsverarbeiter), freiwillig.
+#   AdMob-Daten: erhoben und an Google geteilt, Pflicht -- der Banner lädt
+#   für jeden, auch ohne Einwilligung (dann nicht personalisiert).
 ERHOBEN = {
-    'PSL_NAME':             ['PSL_APP_FUNCTIONALITY', 'PSL_ACCOUNT_MANAGEMENT'],
-    'PSL_EMAIL':            ['PSL_APP_FUNCTIONALITY', 'PSL_ACCOUNT_MANAGEMENT'],
-    'PSL_USER_ACCOUNT':     ['PSL_APP_FUNCTIONALITY', 'PSL_ACCOUNT_MANAGEMENT'],
-    'PSL_USER_INTERACTION': ['PSL_APP_FUNCTIONALITY'],
+    'PSL_NAME':             {'zwecke': KONTO, 'geteilt': [], 'pflicht': False},
+    'PSL_EMAIL':            {'zwecke': KONTO, 'geteilt': [], 'pflicht': False},
+    'PSL_USER_ACCOUNT':     {'zwecke': KONTO, 'geteilt': [], 'pflicht': False},
+    'PSL_USER_INTERACTION': {'zwecke': ['PSL_APP_FUNCTIONALITY'] + WERBUNG,
+                             'geteilt': WERBUNG, 'pflicht': True},
+    'PSL_DEVICE_ID':        {'zwecke': WERBUNG, 'geteilt': WERBUNG, 'pflicht': True},
+    'PSL_APPROX_LOCATION':  {'zwecke': WERBUNG, 'geteilt': WERBUNG, 'pflicht': True},
+    'PSL_CRASH_LOGS':       {'zwecke': WERBUNG, 'geteilt': WERBUNG, 'pflicht': True},
+    'PSL_PERFORMANCE_DIAGNOSTICS': {'zwecke': WERBUNG, 'geteilt': WERBUNG, 'pflicht': True},
 }
 
 # Die Auswahlfelder, in denen die Datenarten angekreuzt werden.
@@ -78,7 +95,7 @@ def wert(frage, antwort):
     if (frage, antwort) in EINFACH:
         return EINFACH[(frage, antwort)]
 
-    # Ankreuzfelder der Datenarten: genau drei TRUE, der Rest ausdrücklich FALSE.
+    # Ankreuzfelder der Datenarten: was in ERHOBEN steht TRUE, der Rest ausdrücklich FALSE.
     if frage in DATENART_FRAGEN:
         return 'TRUE' if antwort in ERHOBEN else 'FALSE'
 
@@ -87,21 +104,24 @@ def wert(frage, antwort):
         # Datenarten, die wir nicht erheben, werden gar nicht erst gefragt.
         if art not in ERHOBEN:
             return None
+        eintrag = ERHOBEN[art]
         if unterfrage == 'PSL_DATA_USAGE_COLLECTION_AND_SHARING':
-            # Erhoben ja, geteilt nein. Supabase ist Auftragsverarbeiter,
-            # und das zählt bei Google nicht als Weitergabe an Dritte.
-            return 'TRUE' if antwort == 'PSL_DATA_USAGE_ONLY_COLLECTED' else 'FALSE'
+            # Erhoben immer. Geteilt nur, was an Google geht -- Supabase ist
+            # Auftragsverarbeiter, das zählt bei Google nicht als Weitergabe.
+            if antwort == 'PSL_DATA_USAGE_ONLY_COLLECTED':
+                return 'TRUE'
+            return 'TRUE' if eintrag['geteilt'] else 'FALSE'
         if unterfrage == 'PSL_DATA_USAGE_EPHEMERAL':
             # Nein -- die Daten werden gespeichert, nicht nur in der Sitzung.
             return 'FALSE'
         if unterfrage == 'DATA_USAGE_USER_CONTROL':
-            # Freiwillig: ohne Konto gibt es nichts davon.
-            return 'TRUE' if antwort == 'PSL_DATA_USAGE_USER_CONTROL_OPTIONAL' else 'FALSE'
+            gesucht = ('PSL_DATA_USAGE_USER_CONTROL_REQUIRED' if eintrag['pflicht']
+                       else 'PSL_DATA_USAGE_USER_CONTROL_OPTIONAL')
+            return 'TRUE' if antwort == gesucht else 'FALSE'
         if unterfrage == 'DATA_USAGE_COLLECTION_PURPOSE':
-            return 'TRUE' if antwort in ERHOBEN[art] else 'FALSE'
+            return 'TRUE' if antwort in eintrag['zwecke'] else 'FALSE'
         if unterfrage == 'DATA_USAGE_SHARING_PURPOSE':
-            # Nichts wird geteilt, also kein Zweck.
-            return 'FALSE'
+            return 'TRUE' if antwort in eintrag['geteilt'] else 'FALSE'
     return None
 
 

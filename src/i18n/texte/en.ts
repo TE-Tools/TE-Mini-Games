@@ -48,6 +48,8 @@ export const en: Texte = {
     spendeText: 'TE-Mini Games is free and ad-free. If you enjoy it, you can buy me a coffee.',
     spendeTextMitWerbung:
       'TE-Mini Games is free. Ads only come as an optional video in exchange for help in a game. If you enjoy it, you can also buy me a coffee.',
+    spendeTextApp:
+      'TE-Mini Games is free and funded by ads in the app: a banner at the bottom and optional videos in exchange for help in a game. If you enjoy it, you can also buy me a coffee.',
     spendeKnopf: 'Donate via PayPal',
     spendeHinweis: 'Opens PayPal in a new window.',
     spieleFiltern: 'Filter games',
@@ -147,7 +149,8 @@ export const en: Texte = {
     datenschutz: 'Privacy',
     datenschutzerklaerung: 'Privacy policy',
     kontoLoeschen: 'Delete account',
-    stand: 'Last updated: 19 November 2026',
+    werbeEinstellungen: 'Privacy settings for ads',
+    stand: 'Last updated: 3 December 2026',
   },
 
   /** The 50 badges, keyed by id. */

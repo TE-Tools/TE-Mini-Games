@@ -12,7 +12,7 @@
 
 .hintergrund {
   position: fixed;
-  inset: 0;
+  inset: 0 0 var(--werbebanner-hoehe);
   z-index: 40;
   display: flex;
   align-items: center;

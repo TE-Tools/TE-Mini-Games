@@ -1,19 +1,26 @@
 # Werbung einschalten
 
-**Stand:** 07.11.2026
+**Stand:** 03.12.2026
 
-Die App zeigt Werbung nur als **freiwilliges Belohnungsvideo**: Ein Spiel
-bietet an („Video ansehen: +15 Sekunden“), der Spieler entscheidet. Die
-Regeln dazu stehen oben in [`src/services/werbung.ts`](../src/services/werbung.ts)
-– vor allem: **Werbung kauft Hilfe oder Aussehen, nie Punkte.** Eine Runde
-mit Hilfe schreibt keinen Rekord und gibt höchstens einen Stern.
+Die Android-App zeigt Werbung auf zwei Arten:
+
+1. **Ein Banner unten** (seit 03.12.2026), für alle, auf jeder Seite außer
+   Datenschutz, Impressum und Konto löschen. Nur dieser eine Banner --
+   keine Vollbild-, Interstitial- oder App-Open-Anzeigen. Code:
+   [`src/services/werbebanner.ts`](../src/services/werbebanner.ts). Mehr
+   unten unter **„Der Banner“**.
+2. **Freiwillige Belohnungsvideos** (seit 07.11.2026): Ein Spiel bietet an
+   („Video ansehen: +15 Sekunden“), der Spieler entscheidet. Die Regeln
+   dazu stehen oben in [`src/services/werbung.ts`](../src/services/werbung.ts)
+   – vor allem: **Werbung kauft Hilfe oder Aussehen, nie Punkte.** Eine
+   Runde mit Hilfe schreibt keinen Rekord und gibt höchstens einen Stern.
 
 **Zwei Wege, ein Baustein** (seit 07.11.2026):
 
-| Wo          | Wer liefert die Videos | Eingeschaltet über                                               |
-| ----------- | ---------------------- | ---------------------------------------------------------------- |
-| Android-App | **Google AdMob**       | `VITE_ADMOB_BELOHNUNG` (Cloudflare) + `ADMOB_APP_ID` (GitHub)    |
-| Browser/PWA | Google AdSense         | `VITE_ADSENSE_CLIENT` (Cloudflare) -- braucht eine eigene Domain |
+| Wo          | Wer liefert die Videos | Eingeschaltet über                                                                |
+| ----------- | ---------------------- | --------------------------------------------------------------------------------- |
+| Android-App | **Google AdMob**       | Banner: Schalter in `werbebanner.ts`; Videos: `VITE_ADMOB_BELOHNUNG` (Cloudflare) |
+| Browser/PWA | Google AdSense         | `VITE_ADSENSE_CLIENT` (Cloudflare) -- braucht eine eigene Domain                  |
 
 Entschieden ist AdMob: Dafür braucht es keine eigene Domain. Die Play-App
 ist deshalb eine Capacitor-App statt einer Trusted Web Activity
@@ -21,8 +28,55 @@ ist deshalb eine Capacitor-App statt einer Trusted Web Activity
 Seite aus dem Netz, Änderungen sind sofort in der App. Im Browser bleibt
 Werbung aus, solange niemand AdSense einschaltet.
 
-Im Code ist alles fertig. Ohne die Angaben unten sieht und lädt niemand
-etwas von Google.
+Die App-ID steht fest im Paket (`android/app/build.gradle`). Der Banner
+läuft in der App immer -- bis zur Freigabe nur mit Googles Testbanner. Die
+Videos kommen erst, wenn `VITE_ADMOB_BELOHNUNG` gesetzt ist.
+
+---
+
+## Der Banner
+
+- **Adaptiv, unten**, so breit wie der Bildschirm. Die Seite rückt um die
+  Bannerhöhe nach oben (das Plugin meldet die Höhe, sie steht dann als
+  `--werbebanner-hoehe` im CSS). Wer neue Seiten baut und etwas unten am
+  Fenster festmacht, zieht diese Höhe ab -- `tests/werbebanner-platz.test.ts`
+  fällt sonst rot.
+- **Erst die Einwilligung:** Googles UMP-Fenster kommt beim ersten Start;
+  geladen wird der Banner nur, wenn Google danach Werbung erlaubt
+  (`canRequestAds`). Widerruf: Startseite ganz unten
+  **„Datenschutz-Einstellungen für Werbung“** oder in der Datenschutzerklärung.
+- **Nur Inhalte für alle Altersgruppen** (`maxAdContentRating` „G“), für
+  Banner und Videos.
+- **Kein eigenes Neuladen.** Wie oft der Banner wechselt, steht im
+  Anzeigenblock in AdMob (Standard: von Google optimiert).
+- **Ausgeliefert mit der Seite:** Die App lädt die Seite aus dem Netz. Der
+  Banner ist also in jeder installierten App, sobald die Seite neu gebaut ist
+  -- ohne Store-Update. Ein Store-Update braucht es nur für die App-ID und die
+  festen SDK-Versionen.
+
+### Testanzeigen und die Umstellung auf echte Werbung
+
+**Jetzt:** nur Googles Test-Banner (`ca-app-pub-3940256099942544/9214589741`,
+`isTesting`). Er trägt oben die Aufschrift „Test Ad“. Darauf zu tippen ist
+erlaubt.
+
+**Umstellen -- erst, wenn du „echte Werbung“ freigibst:** In
+[`src/services/werbebanner.ts`](../src/services/werbebanner.ts)
+
+```ts
+export const ECHTE_WERBUNG_FREIGEGEBEN = false
+```
+
+auf `true` setzen. Das ist die ganze Änderung; die echte Banner-ID
+(`ca-app-pub-9622372327277679/9409852978`) steht schon darunter. Steht in
+Cloudflare `VITE_WERBUNG_TEST` = `on`, bleibt es trotzdem beim Testbanner.
+
+**Mit echten Anzeigen testen, ohne das Konto zu gefährden:** In AdMob unter
+**Einstellungen → Testgeräte → Testgerät hinzufügen** das eigene Handy
+eintragen (Werbe-ID: Android-Einstellungen → Google → Alle Dienste →
+Werbung). Dann zeigt auch der echte Anzeigenblock auf diesem Handy nur
+Testanzeigen. **Nie auf echte eigene Anzeigen tippen** -- AdMob sperrt
+Konten dafür.
 
 ---
 
@@ -50,11 +104,13 @@ erstellen, für die App veröffentlichen. Die App zeigt es vor dem ersten
 Video von selbst; der Widerruf liegt in der App unter **Datenschutz →
 Einstellungen für Werbung öffnen**.
 
-### 4. Die beiden IDs eintragen
+### 4. Die IDs eintragen
 
-- **App-ID** → GitHub → **Settings → Secrets and variables → Actions →
-  Variables** → `ADMOB_APP_ID`. Sie steckt im Android-Paket; danach das
-  Paket neu bauen (Actions → „Android-Paket bauen“).
+- **App-ID** (`ca-app-pub-9622372327277679~3838584219`): steht seit
+  03.12.2026 fest in `android/app/build.gradle`. Die GitHub-Variable
+  `ADMOB_APP_ID` braucht es nicht mehr -- ist sie gesetzt, gewinnt sie;
+  dann muss dort dieselbe ID stehen oder die Variable weg.
+- **Banner:** siehe oben, „Der Banner“.
 - **Anzeigenblock-ID** → Cloudflare → **Workers & Pages → te-mini-games →
   Einstellungen → Variablen und Geheimnisse** → `VITE_ADMOB_BELOHNUNG`,
   dann neu bauen lassen. Die App lädt die Seite, also gilt das ohne
@@ -69,12 +125,16 @@ AdMob sperrt Konten für Klicks auf die eigene Werbung.
 
 ### 5. app-ads.txt
 
-Die Seite liefert `https://te-mini-games.pages.dev/app-ads.txt` mit deiner
-Zeile aus. AdMob sucht sie auf der **Entwickler-Website aus dem
-Play-Eintrag** -- dort `https://te-mini-games.pages.dev` angeben. Ob AdMob
-eine Unteradresse auf `pages.dev` als bestätigt anerkennt, zeigt erst die
-Prüfung in AdMob („app-ads.txt“). Werbung kommt auch ohne Bestätigung,
-nur mit weniger Nachfrage.
+Die Datei liegt unter `https://te-alltagshelfer.org/app-ads.txt` (geprüft
+03.12.2026, Inhalt stimmt) und zusätzlich unter
+`https://te-mini-games.pages.dev/app-ads.txt`. AdMob sucht sie auf der
+**Entwickler-Website aus dem Play-Eintrag**, an der Wurzel der
+Hauptdomain. Deshalb in der Play Console als Website
+**`https://te-alltagshelfer.org`** eintragen (Store-Präsenz →
+Store-Einstellungen → Kontaktdaten). Bei `te-mini-games.pages.dev` wäre die
+Hauptdomain `pages.dev`, dort kann niemand von uns etwas ablegen. Ob es
+klappt, zeigt AdMob unter **Apps → app-ads.txt** (kann ein paar Tage
+dauern). Werbung kommt auch ohne Bestätigung, nur mit weniger Nachfrage.
 
 ### 6. Google-Anmeldung in der App
 
@@ -93,7 +153,8 @@ E-Mail und Passwort gehen immer.
 ### 7. Play Console
 
 In [`store/play-console-todo.md`](store/play-console-todo.md): **Anzeigen:
-Ja**, die Datensicherheit und neu die **Erklärung zur Werbe-ID**.
+Ja**, die Datensicherheit (fertig in `store/data-safety.csv`, seit dem
+Banner mit „geteilt“ und „Pflicht“) und die **Erklärung zur Werbe-ID**.
 
 ### 8. Steuer
 
@@ -147,7 +208,8 @@ Stern, kein Rekord. Das nächste Level wird trotzdem frei.
 Freigeschaltetes liegt auf dem Gerät und bleibt auch ohne Netz. Online sieht
 nur man selbst sein Design.
 
-### Ohne Werbung
+### Ohne Video-Angebote
 
 Partyspiele und alle Online-Partien. Die Liste offener Räume, die Rangliste
-und die Rechtsseiten auch.
+und die Rechtsseiten auch. (Der Banner ist überall außer auf den
+Rechtsseiten.)

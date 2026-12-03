@@ -67,12 +67,22 @@ async function plugin() {
   return (await import('@capacitor-community/admob')).AdMob
 }
 
-/** Einmal je Start: AdMob hochfahren und die Einwilligung klären. */
-function vorbereiten(): Promise<boolean> {
+/**
+ * Einmal je Start: AdMob hochfahren und die Einwilligung klären. Gilt für
+ * Videos und Banner (services/werbebanner.ts) gemeinsam -- das Fenster
+ * kommt nur einmal, und vor seiner Antwort lädt keins von beiden etwas.
+ */
+export function admobVorbereiten(): Promise<boolean> {
   bereit ??= (async () => {
     try {
+      const { MaxAdContentRating } = await import('@capacitor-community/admob')
       const admob = await plugin()
-      await admob.initialize({ initializeForTesting: konfiguration.test })
+      await admob.initialize({
+        initializeForTesting: konfiguration.test,
+        // „G“: nur Werbung, die für alle Altersgruppen taugt -- die Spiele
+        // spielen auch Kinder mit (Familienmodus, Partyspiele).
+        maxAdContentRating: MaxAdContentRating.General,
+      })
       let info = await admob.requestConsentInfo()
       if (info.isConsentFormAvailable && info.status === 'REQUIRED') {
         info = await admob.showConsentForm()
@@ -102,7 +112,7 @@ export async function admobAnfragen(pausiere: (stumm: boolean) => void): Promise
   if (!admobAktiv()) return null
   if (typeof navigator !== 'undefined' && navigator.onLine === false) return null
   try {
-    if (!(await mitFrist(vorbereiten(), WARTEZEIT_MS))) return null
+    if (!(await mitFrist(admobVorbereiten(), WARTEZEIT_MS))) return null
     const admob = await plugin()
     const geladen = await mitFrist(
       admob.prepareRewardVideoAd({ adId: anzeigenblock(), isTesting: konfiguration.test }),

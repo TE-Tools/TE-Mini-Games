@@ -713,7 +713,7 @@
   .spielSeite > .gitterRahmen {
     grid-column: 1;
     grid-row: 2 / -1;
-    width: min(36rem, calc(100dvh - 7rem));
+    width: min(36rem, calc(100dvh - 7rem - var(--werbebanner-hoehe)));
     max-width: none;
   }
 

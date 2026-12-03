@@ -1,5 +1,5 @@
 .page {
-  min-height: 100dvh;
+  min-height: calc(100dvh - var(--werbebanner-hoehe));
   padding: 0.75rem 1rem 2.5rem;
   display: flex;
   flex-direction: column;
@@ -353,7 +353,7 @@
 
 .overlay {
   position: fixed;
-  inset: 0;
+  inset: 0 0 var(--werbebanner-hoehe);
   background: rgba(0, 0, 0, 0.45);
   display: flex;
   align-items: center;

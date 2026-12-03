@@ -21,14 +21,15 @@ vi.mock('@capacitor/core', () => ({
 }))
 
 vi.mock('@capacitor-community/admob', () => ({
+  MaxAdContentRating: { General: 'General' },
   RewardAdPluginEvents: {
     Rewarded: 'onRewardedVideoAdReward',
     Dismissed: 'onRewardedVideoAdDismissed',
     FailedToShow: 'onRewardedVideoAdFailedToShow',
   },
   AdMob: {
-    initialize: vi.fn(async () => {
-      zustand.aufrufe.push('initialize')
+    initialize: vi.fn(async (o: { maxAdContentRating?: string }) => {
+      zustand.aufrufe.push(`initialize:${o.maxAdContentRating ?? '-'}`)
     }),
     requestConsentInfo: vi.fn(async () => ({
       status: zustand.kannWerben ? 'OBTAINED' : 'REQUIRED',
