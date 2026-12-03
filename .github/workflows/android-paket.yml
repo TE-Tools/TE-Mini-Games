@@ -18,11 +18,11 @@ on:
   workflow_dispatch:
     inputs:
       versionName:
-        description: 'Versionsname, wie er im Store steht (z. B. 1.1.0)'
+        description: 'Versionsname, wie er im Store steht (z. B. 1.2.0) -- leer: 1.2.<Laufnummer>'
         required: false
         default: ''
       versionCode:
-        description: 'Versionsnummer -- muss bei jedem Upload zu Play größer sein als zuvor'
+        description: 'Versionsnummer -- muss bei jedem Upload zu Play größer sein als zuvor. Leer: 100 + Laufnummer'
         required: false
         default: ''
   # Bei Änderungen an der Hülle von selbst bauen -- dann fällt ein kaputter
@@ -122,10 +122,21 @@ jobs:
           TE_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
           VERSION_NAME: ${{ inputs.versionName }}
           VERSION_CODE: ${{ inputs.versionCode }}
+          LAUF: ${{ github.run_number }}
           ADMOB_APP_ID: ${{ vars.ADMOB_APP_ID }}
         run: |
           cd android
           chmod +x gradlew
+          # Ohne Angabe zählt jeder Lauf von selbst hoch (03.12.2026). Vorher
+          # bekam jedes Paket Versionscode 2 -- Google Play nimmt aber nur
+          # höhere Codes an, und der Hinweis „Neue Version -- Aktualisieren“
+          # in der App (src/services/appUpdate.ts) erkennt ein Update nur an
+          # einem höheren Code. 100 + Laufnummer liegt über allem bisher
+          # Hochgeladenen (höchstens 2).
+          [ -z "$VERSION_CODE" ] && VERSION_CODE=$((100 + LAUF))
+          [ -z "$VERSION_NAME" ] && VERSION_NAME="1.2.$LAUF"
+          echo "Versionscode $VERSION_CODE, Versionsname $VERSION_NAME"
+          echo "**Versionscode $VERSION_CODE, Versionsname $VERSION_NAME**" >> "$GITHUB_STEP_SUMMARY"
           EXTRA=""
           [ -n "$VERSION_CODE" ] && EXTRA="$EXTRA -PteVersionCode=$VERSION_CODE"
           [ -n "$VERSION_NAME" ] && EXTRA="$EXTRA -PteVersionName=$VERSION_NAME"

@@ -22,8 +22,17 @@ liegen zwei Abläufe: **Android-Schlüssel erzeugen** (einmalig) und
 `app-release.aab`, signiert mit deinem eigenen Schlüssel. Seit 07.11.2026
 ist die App eine Capacitor-App (wegen AdMob, siehe
 [`docs/werbung.md`](../werbung.md)); Paketname und Schlüssel sind dieselben.
-Vor dem Bau die Variable `ADMOB_APP_ID` setzen, sonst enthält das Paket
-Googles Test-App-ID und zeigt nur Testvideos.
+Die AdMob-App-ID steht seit 03.12.2026 fest im Paket; die Variable
+`ADMOB_APP_ID` braucht es nicht mehr.
+
+**Versionen zählen von selbst hoch** (seit 03.12.2026): Jeder Lauf bekommt
+Versionscode 100 + Laufnummer und den Namen 1.2.Laufnummer -- beides steht
+oben in der Zusammenfassung des Laufs. Von Hand eingetragene Werte gehen vor.
+Ein höherer Code ist nötig, damit Google Play das Paket annimmt **und** die
+App den Hinweis „Neue Version verfügbar -- Aktualisieren“ zeigt
+(`src/services/appUpdate.ts`). Der Hinweis erscheint nur bei einer App aus
+Google Play (auch interner Test) und frühestens ab dem Paket, das ihn
+selbst enthält.
 
 - [ ] AAB gebaut
 - [ ] Ein **Testkonto in der App angelegt** (E-Mail + Passwort), das du

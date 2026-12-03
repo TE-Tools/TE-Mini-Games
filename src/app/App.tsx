@@ -51,6 +51,7 @@ import { getPlayMode, setPlayMode, type PlayMode } from '@/auth/sessionMode'
 import { SprachProvider } from '@/i18n/SprachProvider'
 import { FeierSchicht } from '@/components/feier/FeierSchicht'
 import { Werbebanner } from '@/components/werbung/Werbebanner'
+import { UpdateHinweis } from '@/components/update/UpdateHinweis'
 
 type GateState = { status: 'loading' } | { status: 'gate' } | { status: 'ready'; mode: PlayMode }
 
@@ -264,6 +265,8 @@ export function App() {
       </BrowserRouter>
       {/* Einmal für alle Spiele: Aufstieg, Abzeichen, Tagesaufgabe (docs/design/bindung/). */}
       <FeierSchicht />
+      {/* Android-App: „Neue Version – Aktualisieren“ (services/appUpdate.ts). */}
+      <UpdateHinweis />
     </SprachProvider>
   )
 }
