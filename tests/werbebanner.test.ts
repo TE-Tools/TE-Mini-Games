@@ -85,9 +85,17 @@ beforeEach(() => {
 })
 
 describe('Schalter für echte Werbung', () => {
-  it('steht aus: Es wird nur Googles Test-Banner geladen', () => {
-    expect(banner.ECHTE_WERBUNG_FREIGEGEBEN).toBe(false)
-    expect(banner.bannerWahl()).toEqual({
+  // Freigegeben am 03.12.2026 („echte Werbung direkt, kein Test“).
+  it('steht an: Es wird der echte Banner von TE-Mini Games geladen', () => {
+    expect(banner.ECHTE_WERBUNG_FREIGEGEBEN).toBe(true)
+    expect(banner.bannerWahl(undefined, undefined, false)).toEqual({
+      id: 'ca-app-pub-9622372327277679/9409852978',
+      test: false,
+    })
+  })
+
+  it('aus: nur Googles Test-Banner', () => {
+    expect(banner.bannerWahl(false, banner.ECHTE_BANNER_ID, false)).toEqual({
       id: 'ca-app-pub-3940256099942544/9214589741',
       test: true,
     })
@@ -105,7 +113,7 @@ describe('Schalter für echte Werbung', () => {
 })
 
 describe('Banner in der App', () => {
-  it('erst die Einwilligung, dann der Banner: adaptiv, unten, Testanzeige, für alle Altersgruppen', async () => {
+  it('erst die Einwilligung, dann der Banner: adaptiv, unten, echter Block, für alle Altersgruppen', async () => {
     await banner.bannerZeigen(true)
     expect(zustand.aufrufe).toEqual([
       'initialize:General',
@@ -114,8 +122,8 @@ describe('Banner in der App', () => {
       'showBanner',
     ])
     expect(zustand.bannerOptionen).toEqual({
-      adId: 'ca-app-pub-3940256099942544/9214589741',
-      isTesting: true,
+      adId: 'ca-app-pub-9622372327277679/9409852978',
+      isTesting: false,
       adSize: 'ADAPTIVE_BANNER',
       position: 'BOTTOM_CENTER',
       margin: 0,

@@ -24,13 +24,13 @@ import { admobVorbereiten, inDerApp } from './werbungAdmob'
 /* ================================================================== */
 /*  DER SCHALTER FÜR ECHTE WERBUNG -- die einzige Stelle.              */
 /*                                                                     */
-/*  false = nur Googles Testbanner. So bleibt es, bis Thomas           */
-/*          ausdrücklich „echte Werbung“ freigibt.                     */
+/*  false = nur Googles Testbanner.                                    */
 /*  true  = der echte Anzeigenblock unten (AdMob, „Banner“).           */
 /*                                                                     */
-/*  Zum Umstellen nur false durch true ersetzen -- sonst nichts.       */
+/*  Freigegeben am 03.12.2026 von Thomas: „echte Werbung direkt,       */
+/*  kein Test“. Zurück auf Testanzeigen: true durch false ersetzen.    */
 /* ================================================================== */
-export const ECHTE_WERBUNG_FREIGEGEBEN = false
+export const ECHTE_WERBUNG_FREIGEGEBEN = true
 
 /** Der echte Banner-Anzeigenblock aus AdMob (angelegt 03.12.2026). */
 export const ECHTE_BANNER_ID = 'ca-app-pub-9622372327277679/9409852978'

@@ -56,20 +56,24 @@ Videos kommen erst, wenn `VITE_ADMOB_BELOHNUNG` gesetzt ist.
 
 ### Testanzeigen und die Umstellung auf echte Werbung
 
-**Jetzt:** nur Googles Test-Banner (`ca-app-pub-3940256099942544/9214589741`,
-`isTesting`). Er trägt oben die Aufschrift „Test Ad“. Darauf zu tippen ist
-erlaubt.
-
-**Umstellen -- erst, wenn du „echte Werbung“ freigibst:** In
-[`src/services/werbebanner.ts`](../src/services/werbebanner.ts)
+**Seit 03.12.2026: echte Werbung** (Thomas: „echte Werbung direkt, kein
+Test“). Geladen wird der Anzeigenblock `ca-app-pub-9622372327277679/9409852978`.
+Der Schalter steht in
+[`src/services/werbebanner.ts`](../src/services/werbebanner.ts):
 
 ```ts
-export const ECHTE_WERBUNG_FREIGEGEBEN = false
+export const ECHTE_WERBUNG_FREIGEGEBEN = true
 ```
 
-auf `true` setzen. Das ist die ganze Änderung; die echte Banner-ID
-(`ca-app-pub-9622372327277679/9409852978`) steht schon darunter. Steht in
-Cloudflare `VITE_WERBUNG_TEST` = `on`, bleibt es trotzdem beim Testbanner.
+Zurück auf Googles Test-Banner (`ca-app-pub-3940256099942544/9214589741`,
+Aufschrift „Test Ad“): `true` durch `false` ersetzen. Steht in Cloudflare
+`VITE_WERBUNG_TEST` = `on`, kommt ebenfalls nur der Testbanner.
+
+**Echte Anzeigen brauchen die echte App-ID im Paket.** Das Android-Paket
+muss mit `ca-app-pub-9622372327277679~3838584219` gebaut sein (seit
+03.12.2026 Standard in `android/app/build.gradle`). Ein älteres Paket trägt
+Googles Test-App-ID; dort passt der Anzeigenblock nicht zur App, und der
+Banner bleibt aus.
 
 **Mit echten Anzeigen testen, ohne das Konto zu gefährden:** In AdMob unter
 **Einstellungen → Testgeräte → Testgerät hinzufügen** das eigene Handy
