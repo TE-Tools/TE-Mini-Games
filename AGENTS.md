@@ -147,6 +147,15 @@ corresponding feature; do not invent a competing design.
   Weg aus einer Runde überschreibt alle Kopien mit Nullen. Genau das sagen die
   Datenschutzerklärung und der Hinweis im Spiel zu – wer daran etwas ändert,
   ändert zuerst diese beiden, und in der Play Console die Angabe zu Audio.
+- **Werbung (Android-App):** `docs/werbung.md` – ein adaptiver Banner unten
+  (`src/services/werbebanner.ts`) und freiwillige Belohnungsvideos
+  (`src/services/werbungAdmob.ts`), beide über AdMob, beide erst nach der
+  Einwilligung (UMP). Keine Interstitials, keine App-Open-Anzeigen.
+  Echte Banner-Werbung schaltet allein `ECHTE_WERBUNG_FREIGEGEBEN` in
+  `werbebanner.ts` ein – das tut nur, wer von Thomas ausdrücklich „echte
+  Werbung“ gehört hat. Der Banner liegt über der Seite; was unten am
+  Fenster hängt oder es füllt (`position: fixed`, `100dvh`), zieht
+  `var(--werbebanner-hoehe)` ab, sonst fällt `tests/werbebanner-platz.test.ts`.
 - **Zweisprachig (Deutsch/Englisch):** `docs/design/zweisprachig/` – Deutsch ist
   die Ausgangssprache, Englisch die Übersetzung. Texte stehen in
   `src/i18n/texte/de.ts`; TypeScript verlangt dieselbe Stelle in `en.ts`, ein

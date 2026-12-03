@@ -14,7 +14,7 @@
   --auf-brett: #f4f1ff;
   --auf-brett-leise: #b9c9bd;
   position: fixed;
-  inset: 0;
+  inset: 0 0 var(--werbebanner-hoehe);
   z-index: 10;
   display: grid;
   /* Die Seitenplätze reichen über die volle Höhe: Dort ist ihre lange Kante. */
@@ -230,17 +230,18 @@
 .ueberlagerung {
   position: fixed;
   left: 50%;
-  top: 50%;
+  /* Mitte der Fläche über dem Werbebanner, nicht des ganzen Fensters. */
+  top: calc(50% - var(--werbebanner-hoehe) / 2);
   z-index: 40;
   width: 100vw;
-  height: 100dvh;
+  height: calc(100dvh - var(--werbebanner-hoehe));
   transform: translate(-50%, -50%) rotate(var(--dreh));
   pointer-events: none;
 }
 
 .ueberlagerung[data-seite='links'],
 .ueberlagerung[data-seite='rechts'] {
-  width: 100dvh;
+  width: calc(100dvh - var(--werbebanner-hoehe));
   height: 100vw;
 }
 

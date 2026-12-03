@@ -57,7 +57,8 @@ import { LogoMark } from '@/components/brand/LogoMark'
 import { DATA_PULLED_EVENT } from '@/services/remotePull'
 import { getRemoteOverall, gameLabel, type OverallEntry } from '@/services/leaderboard'
 import { StartBuehne } from '@/components/drei/StartBuehne'
-import { werbungAktiv } from '@/services/werbung'
+import { einwilligungAendern, werbungAktiv } from '@/services/werbung'
+import { inDerApp } from '@/services/werbungAdmob'
 import {
   SPIELE_KACHELN,
   spielDesTages,
@@ -356,7 +357,11 @@ export function HomePage() {
           fuer paypal.me braucht es nichts davon. */}
       <footer className={styles.spende}>
         <p className={styles.spendeText}>
-          {werbungAktiv() ? t.start.spendeTextMitWerbung : t.start.spendeText}
+          {inDerApp()
+            ? t.start.spendeTextApp
+            : werbungAktiv()
+              ? t.start.spendeTextMitWerbung
+              : t.start.spendeText}
         </p>
         <a
           className={styles.spendeKnopf}
@@ -374,6 +379,16 @@ export function HomePage() {
           <Link to="/impressum">{t.recht.impressum}</Link>
           <span aria-hidden="true"> · </span>
           <Link to="/datenschutz">{t.recht.datenschutz}</Link>
+          {/* In der App gibt es Werbung -- dann gehört der Widerruf dorthin,
+              wo man ihn ohne Suchen findet (services/werbebanner.ts). */}
+          {inDerApp() && (
+            <>
+              <span aria-hidden="true"> · </span>
+              <button type="button" className={styles.rechtKnopf} onClick={einwilligungAendern}>
+                {t.recht.werbeEinstellungen}
+              </button>
+            </>
+          )}
         </p>
       </footer>
 

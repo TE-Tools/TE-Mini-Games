@@ -50,6 +50,7 @@ import { onAuthStateChange, getSession, sitzungNurUnerreichbar } from '@/auth/au
 import { getPlayMode, setPlayMode, type PlayMode } from '@/auth/sessionMode'
 import { SprachProvider } from '@/i18n/SprachProvider'
 import { FeierSchicht } from '@/components/feier/FeierSchicht'
+import { Werbebanner } from '@/components/werbung/Werbebanner'
 
 type GateState = { status: 'loading' } | { status: 'gate' } | { status: 'ready'; mode: PlayMode }
 
@@ -166,7 +167,7 @@ function AuthGate({ children }: { children: ReactNode }) {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          minHeight: '100dvh',
+          minHeight: 'calc(100dvh - var(--werbebanner-hoehe))',
           padding: '1.5rem',
         }}
       >
@@ -191,6 +192,8 @@ export function App() {
   return (
     <SprachProvider>
       <BrowserRouter>
+        {/* Werbebanner der Android-App, unten (services/werbebanner.ts). */}
+        <Werbebanner />
         <AuthGate>
           <Routes>
             <Route path="/" element={<HomePage />} />
@@ -230,7 +233,7 @@ export function App() {
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        minHeight: '100dvh',
+                        minHeight: 'calc(100dvh - var(--werbebanner-hoehe))',
                         padding: '1.5rem',
                       }}
                     >

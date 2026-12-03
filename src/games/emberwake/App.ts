@@ -231,8 +231,12 @@ export class App {
   }
 
   private resize(): void {
-    const w = window.innerWidth
-    const h = window.innerHeight
+    // Die Fläche der Leinwand, nicht das Fenster: In der Android-App liegt
+    // unten der Werbebanner, und die Bühne endet darüber. Mit der
+    // Fensterhöhe wäre das Bild dann gestaucht.
+    const leinwand = this.ui.canvas
+    const w = leinwand.clientWidth || window.innerWidth
+    const h = leinwand.clientHeight || window.innerHeight
     this.renderer.resize(w, h)
     this.cam.resize(w / h)
   }

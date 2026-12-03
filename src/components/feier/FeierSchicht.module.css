@@ -3,7 +3,7 @@
 
 .schicht {
   position: fixed;
-  inset: auto 0 0 0;
+  inset: auto 0 var(--werbebanner-hoehe) 0;
   z-index: 1000;
   display: flex;
   justify-content: center;

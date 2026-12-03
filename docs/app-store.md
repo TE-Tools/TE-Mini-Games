@@ -170,7 +170,9 @@ Version.
 
    Zur Datensicherheit: Die App speichert Spielstände lokal (IndexedDB) und
    – nur bei angemeldeten Nutzern – in Supabase. Erhoben werden
-   E-Mail-Adresse und Benutzername; Werbung und Tracking gibt es nicht.
+   E-Mail-Adresse und Benutzername. Werbung kommt von Google AdMob (Banner
+   und freiwillige Videos) -- Datensicherheit dazu in
+   `store/play-console-todo.md` 2.6.
    Beim Formular ankreuzen: Daten können gelöscht werden, und zwar vom
    Nutzer selbst (`/konto-loeschen`).
 

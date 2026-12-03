@@ -1,6 +1,6 @@
 .hintergrund {
   position: fixed;
-  inset: 0;
+  inset: 0 0 var(--werbebanner-hoehe);
   z-index: 45;
   display: flex;
   align-items: flex-end;

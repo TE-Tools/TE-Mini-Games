@@ -50,6 +50,8 @@ export const de = {
       'TE-Mini Games ist kostenlos und ohne Werbung. Wenn es dir Freude macht, kannst du einen Kaffee ausgeben.',
     spendeTextMitWerbung:
       'TE-Mini Games ist kostenlos. Werbung gibt es nur als freiwilliges Video gegen eine Hilfe im Spiel. Wenn es dir Freude macht, kannst du auch einen Kaffee ausgeben.',
+    spendeTextApp:
+      'TE-Mini Games ist kostenlos und finanziert sich in der App über Werbung: einen Banner unten und freiwillige Videos gegen eine Hilfe im Spiel. Wenn es dir Freude macht, kannst du auch einen Kaffee ausgeben.',
     spendeKnopf: 'Spenden über PayPal',
     spendeHinweis: 'Öffnet PayPal in einem neuen Fenster.',
     spieleFiltern: 'Spiele filtern',
@@ -149,7 +151,8 @@ export const de = {
     datenschutz: 'Datenschutz',
     datenschutzerklaerung: 'Datenschutzerklärung',
     kontoLoeschen: 'Konto löschen',
-    stand: 'Stand: 19. November 2026',
+    werbeEinstellungen: 'Datenschutz-Einstellungen für Werbung',
+    stand: 'Stand: 3. Dezember 2026',
   },
 
   /** Die 50 Abzeichen. Schlüssel ist die Kennung, nicht der Name. */

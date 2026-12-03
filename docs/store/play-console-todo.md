@@ -102,8 +102,9 @@ https://te-mini-games.pages.dev/konto-loeschen
 
 ### 2.3 Anzeigen
 
-**Ja**, die App enthält Werbung -- seit 07.11.2026 entschieden: nur
-freiwillige Belohnungsvideos über **Google AdMob**, siehe
+**Ja**, die App enthält Werbung über **Google AdMob**: seit 03.12.2026 ein
+**Banner unten** für alle (anfangs nur Googles Testbanner, bis zur Freigabe),
+dazu wie seit 07.11.2026 freiwillige Belohnungsvideos. Siehe
 [`docs/werbung.md`](../werbung.md).
 
 Auch dann „Ja“ antworten, wenn die Werbung beim Einreichen noch nicht
@@ -194,7 +195,12 @@ Was drinsteht, zum Nachlesen:
 | Werden Daten bei der Übertragung verschlüsselt? | **Ja** (HTTPS)                |
 | Können Nutzer die Löschung verlangen?           | **Ja**                        |
 
-Datentypen – nur diese drei ankreuzen:
+**Fertig ausgefüllt** steht alles in [`data-safety.csv`](data-safety.csv)
+(Play Console → Datensicherheit → Importieren); erzeugt mit
+`python3 scripts/fuelle-datensicherheit.py <vorlage.csv> docs/store/data-safety.csv`.
+Die Tabellen hier sagen dasselbe in lesbar.
+
+Datentypen fürs Konto:
 
 | Datentyp                                             | Erhoben | Geteilt | Pflicht? | Zweck                               |
 | ---------------------------------------------------- | ------- | ------- | -------- | ----------------------------------- |
@@ -205,20 +211,23 @@ Datentypen – nur diese drei ankreuzen:
 Jeweils **optional**, weil ohne Konto nichts davon das Gerät verlässt.
 
 **Dazu wegen der Werbung (Google AdMob):** Das AdMob-SDK erhebt Daten
-selbst und nutzt sie auch für eigene Zwecke -- das zählt bei Google als
-„geteilt“. Google nennt für seine Werbedienste in der Regel diese Angaben;
+selbst und nutzt sie auch für eigene Zwecke (Google ist eigenständig
+Verantwortlicher) -- das zählt bei Google als „geteilt“. Google nennt für seine Werbedienste in der Regel diese Angaben;
 **vor dem Absenden mit Googles aktueller Hilfeseite zu den
 Datensicherheitsangaben für Werbung abgleichen**, die Liste ändert sich:
 
 | Datentyp                                  | Erhoben | Geteilt | Pflicht? | Zweck                               |
 | ----------------------------------------- | ------- | ------- | -------- | ----------------------------------- |
-| **Ungefährer Standort** (aus IP-Adresse)  | ja      | ja      | optional | Werbung, Betrugsvermeidung          |
-| **Geräte- oder andere IDs**               | ja      | ja      | optional | Werbung, Analyse, Betrugsvermeidung |
-| **App-Interaktionen** (Werbung angesehen) | ja      | ja      | optional | Werbung, Analyse                    |
-| **Diagnosedaten**                         | ja      | ja      | optional | Werbung, Analyse, Betrugsvermeidung |
+| **Ungefährer Standort** (aus IP-Adresse)  | ja      | ja      | Pflicht  | Werbung, Analyse, Betrugsvermeidung |
+| **Geräte- oder andere IDs** (Werbe-ID)    | ja      | ja      | Pflicht  | Werbung, Analyse, Betrugsvermeidung |
+| **App-Interaktionen** (Werbung angesehen) | ja      | ja      | Pflicht  | Werbung, Analyse, Betrugsvermeidung |
+| **Absturzprotokolle, Diagnosedaten**      | ja      | ja      | Pflicht  | Werbung, Analyse, Betrugsvermeidung |
 
-**Optional**, weil Werbung nur geladen wird, wenn ein Spiel ein Video anbietet,
-und niemand eines ansehen muss.
+**Pflicht** (seit dem Banner, 03.12.2026): Der Banner lädt für jeden, ohne
+dass jemand etwas antippt -- wer nicht einwilligt, bekommt nicht
+personalisierte Werbung, aber Daten gehen trotzdem an Google. Bei den
+App-Interaktionen steht deshalb beides: erhoben fürs Spiel (wie oben) und
+erhoben und geteilt für die Werbung.
 
 Nicht ankreuzen: genauer Standort, Kontakte, Fotos, Dateien, Kalender,
 Finanzdaten, Gesundheitsdaten.
@@ -317,7 +326,15 @@ verlangt Geld dafür.
 | App-Kategorie  | Spiele → **Gelegenheitsspiele**                    |
 | Tags           | Denkspiele, Partyspiele, Kartenspiele, Brettspiele |
 | E-Mail-Adresse | `te-alltagshelfer@outlook.de`                      |
-| Website        | `https://te-mini-games.pages.dev`                  |
+| Website        | `https://te-alltagshelfer.org`                     |
+
+**Website = te-alltagshelfer.org** (03.12.2026): AdMob sucht `app-ads.txt`
+auf der Website, die hier steht, und zwar auf der Hauptdomain. Auf
+`te-alltagshelfer.org/app-ads.txt` liegt die Datei
+(`google.com, pub-9622372327277679, DIRECT, f08c47fec0942fa0`). Bei
+`te-mini-games.pages.dev` wäre die Hauptdomain `pages.dev` -- dort kann
+niemand von uns eine Datei ablegen. Steht hier schon eine andere Adresse,
+muss die Datei genau dorthin, an die Wurzel der Hauptdomain.
 
 - [ ] eingetragen
 

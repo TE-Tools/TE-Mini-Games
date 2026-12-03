@@ -129,20 +129,46 @@ describe('Datenschutzerklärung', () => {
       </SprachProvider>,
     )
 
-  it('nennt mit Werbung Google AdSense, die Einwilligung und den Widerruf', () => {
+  it('nennt mit AdSense im Browser beide Anbieter, die Einwilligung und den Widerruf', () => {
     const { container } = zeigeSeite()
     const text = container.textContent ?? ''
     expect(text).toContain('Google AdSense')
+    expect(text).toContain('Werbung mit Google AdMob (Android-App)')
     expect(text).toContain('§ 25 Abs. 1 TDDDG')
     expect(text).not.toContain('keine Werbung')
-    expect(screen.getByRole('button', { name: 'Einstellungen für Werbung öffnen' })).toBeDefined()
+    expect(
+      screen.getByRole('button', { name: 'Datenschutz-Einstellungen für Werbung' }),
+    ).toBeDefined()
   })
 
-  it('bleibt ohne Werbung, wie sie war', () => {
+  // Google Play verlinkt genau diese Seite als Datenschutzerklärung der App --
+  // sie muss AdMob nennen, auch wenn man sie im Browser ohne Werbung liest.
+  it('beschreibt AdMob auch im Browser ohne Werbung, wie Google es verlangt', () => {
     setzeWerbungFuerTests({ client: null })
     const { container } = zeigeSeite()
     const text = container.textContent ?? ''
     expect(text).not.toContain('AdSense')
-    expect(text).toContain('keine Werbung, kein Tracking')
+    expect(text).toContain('Im Browser gibt es keine Werbung.')
+    for (const muss of [
+      'Werbung mit Google AdMob (Android-App)',
+      'Google Ireland Limited',
+      'eigenständig Verantwortlicher',
+      'Werbe-ID',
+      'IP-Adresse',
+      'Geräteinformationen',
+      'User Messaging Platform',
+      'Art. 6 Abs. 1 lit. a DSGVO, § 25 Abs. 1 TDDDG, früher TTDSG',
+      'Art. 6 Abs. 1 lit. f DSGVO',
+      'EU-U.S. Data Privacy Framework',
+      'Datenschutz-Einstellungen für Werbung',
+    ]) {
+      expect(text).toContain(muss)
+    }
+    const link = screen.getByRole('link', { name: 'policies.google.com/technologies/ads' })
+    expect(link.getAttribute('href')).toBe('https://policies.google.com/technologies/ads')
+    // Im Browser gibt es kein Fenster von Google, also auch keinen Knopf dafür.
+    expect(
+      screen.queryByRole('button', { name: 'Datenschutz-Einstellungen für Werbung' }),
+    ).toBeNull()
   })
 })

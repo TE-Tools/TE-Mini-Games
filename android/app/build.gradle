@@ -11,10 +11,13 @@ android {
         // versionCode muss bei jedem Upload zu Play größer werden.
         versionCode((project.findProperty('teVersionCode') ?: '2') as Integer)
         versionName((project.findProperty('teVersionName') ?: '1.1.0') as String)
-        // AdMob-App-ID. Ohne Angabe Googles Test-App -- dann kommen nur
-        // Testvideos, nie echte.
+        // AdMob-App-ID von TE-Mini Games (AdMob, angelegt 03.12.2026). Die
+        // echte App-ID allein schaltet keine echte Werbung ein: Welche
+        // Anzeigen kommen, entscheiden die Anzeigenblock-IDs in der Seite --
+        // für den Banner der Schalter in src/services/werbebanner.ts.
+        // Überschreibbar mit -PteAdmobAppId (GitHub-Variable ADMOB_APP_ID).
         manifestPlaceholders = [
-            admobAppId: (project.findProperty('teAdmobAppId') ?: 'ca-app-pub-3940256099942544~3347511713')
+            admobAppId: (project.findProperty('teAdmobAppId') ?: 'ca-app-pub-9622372327277679~3838584219')
         ]
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {

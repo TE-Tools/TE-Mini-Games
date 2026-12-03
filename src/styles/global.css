@@ -21,6 +21,15 @@ html {
    * Schrift darauf die dunkle Textfarbe der App behielt.
    */
   color-scheme: light;
+  /*
+   * Platz für den Werbebanner der Android-App (03.12.2026). Der Banner ist
+   * eine eigene Fläche von Android unten über der Seite; seine Höhe setzt
+   * services/werbebanner.ts hier ein, im Browser und ohne Banner bleibt sie
+   * 0. Alles, was unten am Bildschirm hängt oder ihn ganz füllt, zieht sie
+   * ab -- sonst läge der Banner über Knöpfen und der unteren Leiste.
+   * tests/werbebanner-platz.test.ts passt darauf auf.
+   */
+  --werbebanner-hoehe: 0px;
 }
 
 /*
@@ -62,13 +71,15 @@ body {
   line-height: 1.5;
   min-height: 100%;
   min-height: 100dvh;
+  /* Der Inhalt endet über dem Werbebanner (siehe html oben). */
+  padding-bottom: var(--werbebanner-hoehe);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 #root {
   min-height: 100%;
-  min-height: 100dvh;
+  min-height: calc(100dvh - var(--werbebanner-hoehe));
   display: flex;
   flex-direction: column;
 }

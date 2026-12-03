@@ -13,4 +13,11 @@ ext {
     androidxJunitVersion = '1.3.0'
     androidxEspressoCoreVersion = '3.7.0'
     cordovaAndroidVersion = '14.0.1'
+    // Google Mobile Ads und UMP fest, nicht "25.4.+": Das AdMob-Plugin
+    // (@capacitor-community/admob 8.2.1) liest beide Werte von hier. Ein
+    // "+" holte bei jedem Bau, was Google gerade neu herausgibt -- dann
+    // änderte sich die Werbung in der App, ohne dass jemand etwas geändert hat.
+    // Passend zum Plugin: es verlangt 25.4.x und UMP 4.0.0.
+    playServicesAdsVersion = '25.4.0'
+    userMessagingPlatformVersion = '4.0.0'
 }
