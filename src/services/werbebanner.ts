@@ -41,8 +41,22 @@ export const TEST_BANNER_ID = 'ca-app-pub-3940256099942544/9214589741'
 /** Die Seiten ohne Banner. */
 const OHNE_BANNER = ['/datenschutz', '/impressum', '/konto-loeschen']
 
-/** Nach einem Fehlschlag (kein Netz, keine Anzeige) frühestens so spät neu. */
+/**
+ * Nach einem Fehlschlag (kein Netz, keine Anzeige) frühestens so spät neu --
+ * und nach jedem weiteren doppelt so spät, höchstens alle 30 Minuten.
+ * Jeder Versuch baut in Android eine eigene kleine Webansicht für die Anzeige
+ * auf, im Hauptfaden der App. Kam keine Anzeige (etwa weil der Block nicht
+ * zur App-ID des Pakets passt), lief das vorher jede Minute beim nächsten
+ * Seitenwechsel -- und bremste genau dann den Start des Spiels.
+ */
 const NEUER_VERSUCH_MS = 60_000
+const LAENGSTE_PAUSE_MS = 30 * 60_000
+
+/**
+ * So lange nach einem Seitenwechsel wartet der erste Versuch: Erst steht
+ * das Spiel, dann kommt der Banner.
+ */
+const STARTVERZOEGERUNG_MS = 2000
 
 interface Bannerwahl {
   id: string
@@ -77,15 +91,32 @@ type Stand = 'aus' | 'startet' | 'da'
 let stand: Stand = 'aus'
 let gewuenscht = false
 let letzterFehlschlag = -Infinity
+let fehlschlaege = 0
 let hoererAngemeldet = false
+let verzoegerungMs = STARTVERZOEGERUNG_MS
 
-/** Nur für Tests. */
-export function setzeBannerFuerTests(): void {
+/** Nur für Tests: alles zurück, ohne Startverzögerung (außer angegeben). */
+export function setzeBannerFuerTests(neu: { verzoegerungMs?: number } = {}): void {
   stand = 'aus'
   gewuenscht = false
   letzterFehlschlag = -Infinity
+  fehlschlaege = 0
   hoererAngemeldet = false
+  verzoegerungMs = neu.verzoegerungMs ?? 0
   setzeHoehe(0)
+}
+
+function fehlgeschlagen(): void {
+  stand = 'aus'
+  fehlschlaege++
+  letzterFehlschlag = Date.now()
+  setzeHoehe(0)
+}
+
+/** Wie lange nach dem letzten Fehlschlag gewartet wird. */
+export function pauseNachFehlschlaegen(anzahl: number): number {
+  if (anzahl <= 0) return 0
+  return Math.min(NEUER_VERSUCH_MS * 2 ** (anzahl - 1), LAENGSTE_PAUSE_MS)
 }
 
 /**
@@ -115,19 +146,25 @@ async function hoererAnmelden(): Promise<void> {
   })
   await AdMob.addListener(BannerAdPluginEvents.FailedToLoad, () => {
     // Das Plugin räumt den Banner dabei selbst ab (Höhe 0). Später neu.
-    stand = 'aus'
-    letzterFehlschlag = Date.now()
-    setzeHoehe(0)
+    fehlgeschlagen()
+  })
+  await AdMob.addListener(BannerAdPluginEvents.Loaded, () => {
+    fehlschlaege = 0
   })
 }
 
 async function starten(): Promise<void> {
   stand = 'startet'
   try {
+    // Erst das Spiel, dann der Banner.
+    if (verzoegerungMs > 0) await new Promise((r) => window.setTimeout(r, verzoegerungMs))
+    if (!gewuenscht) {
+      stand = 'aus' // inzwischen auf einer Rechtsseite -- beim Verlassen neu
+      return
+    }
     // Erst die Einwilligung -- ohne sie (wo nötig) kein Banner.
     if (!(await admobVorbereiten())) {
-      stand = 'aus'
-      letzterFehlschlag = Date.now()
+      fehlgeschlagen()
       return
     }
     await hoererAnmelden()
@@ -144,9 +181,7 @@ async function starten(): Promise<void> {
     // Inzwischen auf eine Rechtsseite gewechselt? Dann gleich verstecken.
     if (!gewuenscht) await AdMob.hideBanner()
   } catch {
-    stand = 'aus'
-    letzterFehlschlag = Date.now()
-    setzeHoehe(0)
+    fehlgeschlagen()
   }
 }
 
@@ -161,7 +196,7 @@ export async function bannerZeigen(sichtbar: boolean): Promise<void> {
     if (stand === 'aus') {
       if (!sichtbar) return
       if (typeof navigator !== 'undefined' && navigator.onLine === false) return
-      if (Date.now() - letzterFehlschlag < NEUER_VERSUCH_MS) return
+      if (Date.now() - letzterFehlschlag < pauseNachFehlschlaegen(fehlschlaege)) return
       await starten()
       return
     }

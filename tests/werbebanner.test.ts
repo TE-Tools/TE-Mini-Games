@@ -29,6 +29,7 @@ vi.mock('@capacitor-community/admob', () => ({
   BannerAdPluginEvents: {
     SizeChanged: 'bannerAdSizeChanged',
     FailedToLoad: 'bannerAdFailedToLoad',
+    Loaded: 'bannerAdLoaded',
   },
   RewardAdPluginEvents: {},
   AdMob: {
@@ -187,6 +188,76 @@ describe('Welche Seiten einen Banner haben', () => {
     }
     for (const pfad of ['/datenschutz', '/impressum', '/konto-loeschen', '/datenschutz/']) {
       expect(banner.bannerAufSeite(pfad)).toBe(false)
+    }
+  })
+})
+
+describe('Banner bremst die App nicht', () => {
+  it('erst das Spiel, dann der Banner: der erste Versuch wartet 2 Sekunden', async () => {
+    vi.useFakeTimers()
+    try {
+      banner.setzeBannerFuerTests({ verzoegerungMs: 2000 })
+      const laeuft = banner.bannerZeigen(true)
+      await vi.advanceTimersByTimeAsync(1900)
+      expect(zustand.aufrufe).toEqual([])
+      await vi.advanceTimersByTimeAsync(200)
+      await laeuft
+      expect(zustand.aufrufe).toContain('showBanner')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('wer in den 2 Sekunden auf eine Rechtsseite wechselt, bekommt dort keinen Banner', async () => {
+    vi.useFakeTimers()
+    try {
+      banner.setzeBannerFuerTests({ verzoegerungMs: 2000 })
+      const laeuft = banner.bannerZeigen(true)
+      await banner.bannerZeigen(banner.bannerAufSeite('/datenschutz'))
+      await vi.advanceTimersByTimeAsync(2500)
+      await laeuft
+      expect(zustand.aufrufe).toEqual([])
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('nach Fehlschlägen immer längere Pausen: 1, 2, 4 … höchstens 30 Minuten', () => {
+    const min = 60_000
+    expect(banner.pauseNachFehlschlaegen(0)).toBe(0)
+    expect(banner.pauseNachFehlschlaegen(1)).toBe(1 * min)
+    expect(banner.pauseNachFehlschlaegen(2)).toBe(2 * min)
+    expect(banner.pauseNachFehlschlaegen(3)).toBe(4 * min)
+    expect(banner.pauseNachFehlschlaegen(10)).toBe(30 * min)
+  })
+
+  it('kommt keine Anzeige, versucht ein Seitenwechsel es nicht gleich wieder', async () => {
+    vi.useFakeTimers()
+    try {
+      vi.setSystemTime(new Date('2026-12-03T12:00:00Z'))
+      const versuche = () => zustand.aufrufe.filter((a) => a === 'showBanner').length
+      await banner.bannerZeigen(true)
+      zustand.hoerer.get('bannerAdFailedToLoad')!({ width: 0, height: 0 })
+      expect(versuche()).toBe(1)
+
+      vi.setSystemTime(new Date('2026-12-03T12:00:30Z')) // 30 s später
+      await banner.bannerZeigen(true)
+      expect(versuche()).toBe(1)
+
+      vi.setSystemTime(new Date('2026-12-03T12:01:01Z')) // nach 1 Minute
+      await banner.bannerZeigen(true)
+      expect(versuche()).toBe(2)
+      zustand.hoerer.get('bannerAdFailedToLoad')!({ width: 0, height: 0 })
+
+      vi.setSystemTime(new Date('2026-12-03T12:02:30Z')) // 1,5 min -- zweite Pause ist 2 min
+      await banner.bannerZeigen(true)
+      expect(versuche()).toBe(2)
+
+      vi.setSystemTime(new Date('2026-12-03T12:03:02Z'))
+      await banner.bannerZeigen(true)
+      expect(versuche()).toBe(3)
+    } finally {
+      vi.useRealTimers()
     }
   })
 })
